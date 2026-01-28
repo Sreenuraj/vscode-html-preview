@@ -1,5 +1,5 @@
 {
-  "name": "simple-browser-caller",
+  "name": "vscode-html-preview",
   "displayName": "HTML Preview",
   "description": "Preview HTML files in VSCode using built-in Webview",
   "version": "1.0.0",
@@ -69,13 +69,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/simple-browser-caller"
+    "url": "https://github.com/yourusername/vscode-html-preview"
   },
   "keywords": [
     "vscode",
     "extension",
     "html",
-    "browser",
-    "simple-browser"
+    "preview",
+    "webview"
   ]
 }
