@@ -256,54 +256,46 @@ function wrapWithCsp(html: string): string {
   // Check if HTML already has proper structure
   const trimmedHtml = html.trim().toLowerCase();
   const hasDoctype = trimmedHtml.startsWith('<!doctype');
-  const hasHtml = trimmedHtml.startsWith('<html');
+  const hasHtml = /<html[>\s]/i.test(html);
   
   console.log(`[HTML Preview] Has DOCTYPE: ${hasDoctype}, Has HTML tag: ${hasHtml}`);
 
-  if (hasDoctype || hasHtml) {
-    // Add CSP meta tag if not present
-    if (!html.includes('Content-Security-Policy')) {
-      console.log(`[HTML Preview] Adding CSP meta tag to existing HTML...`);
-      // Find the <head> tag and insert CSP
-      const headMatch = html.match(/<head[^>]*>/i);
-      if (headMatch) {
-        const cspTag = `<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">`;
-        const insertIndex = headMatch.index! + headMatch[0].length;
-        return html.slice(0, insertIndex) + cspTag + html.slice(insertIndex);
-      } else {
-        console.log(`[HTML Preview] No <head> tag found, prepending CSP meta to HTML`);
-        // If no head tag, add CSP at the beginning
-        return `<!DOCTYPE html>
-<html>
-<head>
-  <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">
-</head>
-<body>
-  ${html}
-</body>
-</html>`;
+  // Add CSP meta tag if not present
+  if (!html.includes('Content-Security-Policy')) {
+    console.log(`[HTML Preview] Adding CSP meta tag to existing HTML...`);
+    // Find the <head> tag and insert CSP
+    const headMatch = html.match(/<head[^>]*>/i);
+    if (headMatch) {
+      const cspTag = `<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">`;
+      const insertIndex = headMatch.index! + headMatch[0].length;
+      return html.slice(0, insertIndex) + cspTag + html.slice(insertIndex);
+    } else if (hasHtml) {
+      console.log(`[HTML Preview] No <head> tag found, but has <html>, inserting <head> with CSP`);
+      // Find <html> and add head after it
+      const htmlMatch = html.match(/<html[^>]*>/i);
+      if (htmlMatch) {
+        const headSection = `<head><meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;"></head>`;
+        const insertIndex = htmlMatch.index! + htmlMatch[0].length;
+        return html.slice(0, insertIndex) + headSection + html.slice(insertIndex);
       }
     } else {
-      console.log(`[HTML Preview] CSP already present, using HTML as-is`);
-    }
-    return html;
-  }
-
-  // Wrap bare content in a full HTML document with CSP
-  console.log(`[HTML Preview] Wrapping bare content in full HTML document`);
-  return `<!DOCTYPE html>
+      console.log(`[HTML Preview] No <head> or <html> tag found, prepending CSP meta to HTML`);
+      // If no head tag, add CSP at the beginning
+      return `<!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">
-  <style>
-    body { margin: 0; padding: 0; }
-  </style>
 </head>
 <body>
   ${html}
 </body>
 </html>`;
+    }
+  } else {
+    console.log(`[HTML Preview] CSP already present, using HTML as-is`);
+  }
+  
+  return html;
 }
 
 /**
