@@ -34,14 +34,24 @@ export function createHtmlPreview(uri: vscode.Uri): vscode.WebviewPanel {
     }
   );
 
-  // Allow access to all local resources in the workspace
-  const workspaceFolders = vscode.workspace.workspaceFolders;
-  if (workspaceFolders) {
-    panel.webview.options = {
-      enableScripts: true,
-      localResourceRoots: workspaceFolders.map(folder => folder.uri)
-    };
-  }
+  // Allow access to workspace folders AND the directory containing the HTML file
+  // This is needed for files outside the workspace (e.g., in temp directories)
+  const workspaceFolders = vscode.workspace.workspaceFolders || [];
+  const fileDir = vscode.Uri.file(path.dirname(uri.fsPath));
+  
+  // Create a set of unique root URIs
+  const rootUris = new Set<string>();
+  
+  // Add workspace folders
+  workspaceFolders.forEach(folder => rootUris.add(folder.uri.toString()));
+  
+  // Add the file's directory (essential for files outside workspace)
+  rootUris.add(fileDir.toString());
+  
+  panel.webview.options = {
+    enableScripts: true,
+    localResourceRoots: Array.from(rootUris).map(uriString => vscode.Uri.parse(uriString))
+  };
 
   // Store panel reference
   activePanels.set(panelId, panel);
