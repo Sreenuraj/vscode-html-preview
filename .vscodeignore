@@ -27,6 +27,7 @@ doc/**
 # Testing
 out/test/**
 test/**
+testing/**
 
 # Misc
 .DS_Store
