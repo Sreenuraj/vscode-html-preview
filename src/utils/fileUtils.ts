@@ -21,10 +21,10 @@ export function isHtmlFile(uri: vscode.Uri): boolean {
 
 /**
  * Convert a VSCode URI to a resolvable URI for Simple Browser
- * Uses asExternalUri to properly handle local and remote workspaces
+ * Simple Browser can handle file:// URLs directly
  */
-export async function convertToFileUri(uri: vscode.Uri): Promise<vscode.Uri> {
-  // Use VSCode's API to get an externally resolvable URI
-  // This handles file:// protocol properly for Simple Browser
-  return vscode.env.asExternalUri(uri);
+export function convertToFileUri(uri: vscode.Uri): vscode.Uri {
+  // Simple Browser expects a file:// URL
+  // Return the URI as-is since it's already a file:// URI
+  return uri;
 }

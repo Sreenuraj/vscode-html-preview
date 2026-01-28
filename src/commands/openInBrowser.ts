@@ -56,7 +56,7 @@ async function openFileInSimpleBrowser(uri: vscode.Uri): Promise<void> {
     }
 
     // Convert to resolvable URI for Simple Browser
-    const fileUri = await convertToFileUri(uri);
+    const fileUri = convertToFileUri(uri);
     
     // Get preserve focus setting
     const config = vscode.workspace.getConfiguration('simpleBrowserCaller');
