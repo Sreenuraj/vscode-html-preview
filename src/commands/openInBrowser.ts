@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
-import { isHtmlFile, convertToFileUri } from '../utils/fileUtils';
-import { isExtensionEnabled } from '../utils/config';
+import { isHtmlFile } from '../utils/fileUtils';
+import { isExtensionEnabled, getPreserveFocus } from '../utils/config';
+import { createHtmlPreview, loadHtmlContent } from '../webview/htmlPreview';
 
 /**
  * Register the open in browser command
@@ -13,7 +14,7 @@ export function registerOpenInBrowserCommand(context: vscode.ExtensionContext): 
       const filesToOpen = uris && uris.length > 0 ? uris : [uri];
       
       for (const fileUri of filesToOpen) {
-        await openFileInSimpleBrowser(fileUri);
+        await openFileInBrowser(fileUri);
       }
     }
   );
@@ -22,9 +23,9 @@ export function registerOpenInBrowserCommand(context: vscode.ExtensionContext): 
 }
 
 /**
- * Open a single file in Simple Browser
+ * Open a single file in Webview Browser
  */
-async function openFileInSimpleBrowser(uri: vscode.Uri): Promise<void> {
+async function openFileInBrowser(uri: vscode.Uri): Promise<void> {
   try {
     // Check if extension is enabled
     if (!isExtensionEnabled()) {
@@ -55,19 +56,15 @@ async function openFileInSimpleBrowser(uri: vscode.Uri): Promise<void> {
       return;
     }
 
-    // Convert to resolvable URI for Simple Browser
-    const fileUri = convertToFileUri(uri);
-    
-    // Get preserve focus setting
-    const config = vscode.workspace.getConfiguration('simpleBrowserCaller');
-    const preserveFocus = config.get<boolean>('preserveFocus', false);
+    // Create webview panel and load content
+    const panel = createHtmlPreview(uri);
+    await loadHtmlContent(panel, uri);
 
-    // Execute Simple Browser show command
-    await vscode.commands.executeCommand(
-      'simpleBrowser.show',
-      fileUri.toString(),
-      { preserveFocus }
-    );
+    // Handle preserve focus setting
+    const preserveFocus = getPreserveFocus();
+    if (!preserveFocus) {
+      panel.reveal();
+    }
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

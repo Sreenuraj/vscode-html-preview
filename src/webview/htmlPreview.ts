@@ -1,0 +1,187 @@
+import * as vscode from 'vscode';
+import * as path from 'path';
+
+/**
+ * HTML Preview Webview Provider
+ * Manages Webview panels for displaying HTML files
+ */
+
+// Track active webview panels to avoid duplicates
+const activePanels = new Map<string, vscode.WebviewPanel>();
+
+/**
+ * Create or show a webview panel for an HTML file
+ */
+export function createHtmlPreview(uri: vscode.Uri): vscode.WebviewPanel {
+  const fileName = path.basename(uri.fsPath);
+  const panelId = uri.toString();
+
+  // Check if panel already exists for this file
+  const existingPanel = activePanels.get(panelId);
+  if (existingPanel) {
+    existingPanel.reveal();
+    return existingPanel;
+  }
+
+  // Create new webview panel
+  const panel = vscode.window.createWebviewPanel(
+    'htmlPreview',
+    `Preview: ${fileName}`,
+    vscode.ViewColumn.One,
+    {
+      enableScripts: true,
+      retainContextWhenHidden: true
+    }
+  );
+
+  // Allow access to all local resources in the workspace
+  const workspaceFolders = vscode.workspace.workspaceFolders;
+  if (workspaceFolders) {
+    panel.webview.options = {
+      enableScripts: true,
+      localResourceRoots: workspaceFolders.map(folder => folder.uri)
+    };
+  }
+
+  // Store panel reference
+  activePanels.set(panelId, panel);
+
+  // Clean up when panel is closed
+  panel.onDidDispose(() => {
+    activePanels.delete(panelId);
+  });
+
+  return panel;
+}
+
+/**
+ * Load and display HTML content in the webview
+ */
+export async function loadHtmlContent(
+  panel: vscode.WebviewPanel,
+  uri: vscode.Uri
+): Promise<void> {
+  try {
+    // Read file content
+    const content = await readFileContent(uri);
+
+    // Process HTML content to handle local resources
+    const processedHtml = processHtmlContent(content, panel.webview, uri);
+
+    // Set webview HTML content
+    panel.webview.html = processedHtml;
+
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    panel.webview.html = getErrorHtml(errorMessage);
+  }
+}
+
+/**
+ * Read file content as string
+ */
+async function readFileContent(uri: vscode.Uri): Promise<string> {
+  const bytes = await vscode.workspace.fs.readFile(uri);
+  return Buffer.from(bytes).toString('utf-8');
+}
+
+/**
+ * Process HTML content to handle local resources (CSS, JS, images)
+ */
+function processHtmlContent(
+  html: string,
+  webview: vscode.Webview,
+  baseUri: vscode.Uri
+): string {
+  const baseDir = path.dirname(baseUri.fsPath);
+
+  // Replace relative paths with webview URIs
+  // Handle src and href attributes
+  let processed = html;
+
+  // Replace href="..." and src="..." attributes
+  processed = processed.replace(
+    /(href|src)=["']([^"']+)["']/gi,
+    (match, attr, url) => {
+      // Skip absolute URLs and data URIs
+      if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('#')) {
+        return match;
+      }
+
+      // Convert relative path to absolute
+      const absolutePath = path.resolve(baseDir, url);
+      const fileUri = vscode.Uri.file(absolutePath);
+
+      // Convert to webview URI
+      const webviewUri = webview.asWebviewUri(fileUri);
+      return `${attr}="${webviewUri}"`;
+    }
+  );
+
+  // Replace url(...) in CSS
+  processed = processed.replace(
+    /url\(['"]?([^'")]+)['"]?\)/gi,
+    (match, url) => {
+      // Skip absolute URLs and data URIs
+      if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('#')) {
+        return match;
+      }
+
+      // Convert relative path to absolute
+      const absolutePath = path.resolve(baseDir, url);
+      const fileUri = vscode.Uri.file(absolutePath);
+
+      // Convert to webview URI
+      const webviewUri = webview.asWebviewUri(fileUri);
+      return `url(${webviewUri})`;
+    }
+  );
+
+  return processed;
+}
+
+/**
+ * Get error HTML for display when loading fails
+ */
+function getErrorHtml(errorMessage: string): string {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+          background: #1e1e1e;
+          color: #f44747;
+        }
+        .error-container {
+          text-align: center;
+          padding: 20px;
+        }
+        .error-icon {
+          font-size: 48px;
+          margin-bottom: 16px;
+        }
+        .error-message {
+          font-size: 16px;
+          max-width: 400px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <div class="error-message">
+          <strong>Failed to load HTML file</strong><br>
+          ${errorMessage}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+}
