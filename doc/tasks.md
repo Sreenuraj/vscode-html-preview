@@ -47,7 +47,7 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
 | 5.1 | Handle non-existent file errors | ✅ | Error notification implemented |
-| 5.2 | Handle binary files with .html extension | ⬜ | Show error in webview |
+| 5.2 | Handle binary files with .html extension | ✅ | Show error in webview |
 | 5.3 | Support remote workspaces (SSH, Containers, WSL) | ✅ | Webview handles remote files |
 | 5.4 | Implement fallback for Webview failures | ✅ | try-catch with error notification |
 | 5.5 | Handle case-insensitive extensions | ✅ | FR-003: .HTML, .htm, etc. supported |
