@@ -133,40 +133,69 @@ function processHtmlContent(
   let processed = html;
 
   // Replace href="..." and src="..." attributes
+  // Use a more precise regex that handles data URIs properly
   processed = processed.replace(
-    /(href|src)=["']([^"']+)["']/gi,
+    /\s(href|src)=["']([^"']+)["']/gi,
     (match, attr, url) => {
-      // Skip absolute URLs and data URIs
-      if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('#')) {
+      // Skip absolute URLs, data URIs, and anchors
+      if (url.startsWith('http://') || 
+          url.startsWith('https://') || 
+          url.startsWith('data:') || 
+          url.startsWith('#') ||
+          url.startsWith('javascript:') ||
+          url.startsWith('vbscript:')) {
         return match;
       }
 
-      // Convert relative path to absolute
-      const absolutePath = path.resolve(baseDir, url);
-      const fileUri = vscode.Uri.file(absolutePath);
+      // Skip protocol-relative URLs
+      if (url.startsWith('//')) {
+        return match;
+      }
 
-      // Convert to webview URI
-      const webviewUri = webview.asWebviewUri(fileUri);
-      return `${attr}="${webviewUri}"`;
+      try {
+        // Convert relative path to absolute
+        const absolutePath = path.resolve(baseDir, url);
+        const fileUri = vscode.Uri.file(absolutePath);
+
+        // Convert to webview URI
+        const webviewUri = webview.asWebviewUri(fileUri);
+        return ` ${attr}="${webviewUri}"`;
+      } catch (error) {
+        // If conversion fails, return original
+        return match;
+      }
     }
   );
 
-  // Replace url(...) in CSS
+  // Replace url(...) in CSS - be careful not to match data URIs
   processed = processed.replace(
-    /url\(['"]?([^'")]+)['"]?\)/gi,
+    /url\(\s*['"]?([^'")\s]+)['"]?\s*\)/gi,
     (match, url) => {
-      // Skip absolute URLs and data URIs
-      if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('#')) {
+      // Skip absolute URLs, data URIs, and anchors
+      if (url.startsWith('http://') || 
+          url.startsWith('https://') || 
+          url.startsWith('data:') || 
+          url.startsWith('#')) {
         return match;
       }
 
-      // Convert relative path to absolute
-      const absolutePath = path.resolve(baseDir, url);
-      const fileUri = vscode.Uri.file(absolutePath);
+      // Skip protocol-relative URLs
+      if (url.startsWith('//')) {
+        return match;
+      }
 
-      // Convert to webview URI
-      const webviewUri = webview.asWebviewUri(fileUri);
-      return `url(${webviewUri})`;
+      try {
+        // Convert relative path to absolute
+        const absolutePath = path.resolve(baseDir, url);
+        const fileUri = vscode.Uri.file(absolutePath);
+
+        // Convert to webview URI
+        const webviewUri = webview.asWebviewUri(fileUri);
+        return `url(${webviewUri})`;
+      } catch (error) {
+        // If conversion fails, return original
+        return match;
+      }
     }
   );
 

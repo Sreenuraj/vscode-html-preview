@@ -33,3 +33,6 @@ coverage/
 
 # TypeScript cache
 *.tsbuildinfo
+
+# Test folder
+testing/
