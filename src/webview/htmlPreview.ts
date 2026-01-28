@@ -65,6 +65,14 @@ export async function loadHtmlContent(
     // Read file content
     const content = await readFileContent(uri);
 
+    // Check if content appears to be valid HTML
+    if (!isValidHtmlContent(content)) {
+      panel.webview.html = getErrorHtml(
+        'The file does not appear to be a valid HTML file. It may be a binary file or corrupted.'
+      );
+      return;
+    }
+
     // Process HTML content to handle local resources
     const processedHtml = processHtmlContent(content, panel.webview, uri);
 
@@ -75,6 +83,21 @@ export async function loadHtmlContent(
     const errorMessage = error instanceof Error ? error.message : String(error);
     panel.webview.html = getErrorHtml(errorMessage);
   }
+}
+
+/**
+ * Check if content appears to be valid HTML
+ * Basic check for binary files or non-HTML content
+ */
+function isValidHtmlContent(content: string): boolean {
+  // Check for null bytes (indicates binary file)
+  if (content.includes('\u0000')) {
+    return false;
+  }
+
+  // Check for HTML-like content (should contain <html, <!DOCTYPE, or <body)
+  const htmlPattern = /<(!DOCTYPE|html|body|head|div|span|p|a|img|script|style)/i;
+  return htmlPattern.test(content);
 }
 
 /**
