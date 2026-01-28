@@ -1,7 +1,7 @@
 {
   "name": "simple-browser-caller",
-  "displayName": "Simple Browser Caller",
-  "description": "Open HTML files in VSCode's built-in Simple Browser",
+  "displayName": "HTML Preview",
+  "description": "Preview HTML files in VSCode using built-in Webview",
   "version": "1.0.0",
   "engines": {
     "vscode": "^1.74.0"
@@ -17,8 +17,8 @@
     "commands": [
       {
         "command": "simpleBrowserCaller.open",
-        "title": "Open in Simple Browser",
-        "category": "Simple Browser Caller",
+        "title": "Preview HTML",
+        "category": "HTML Preview",
         "icon": "$(globe)"
       }
     ],
@@ -32,17 +32,17 @@
       ]
     },
     "configuration": {
-      "title": "Simple Browser Caller",
+      "title": "HTML Preview",
       "properties": {
         "simpleBrowserCaller.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable/disable the extension"
+          "description": "Enable/disable HTML Preview"
         },
         "simpleBrowserCaller.preserveFocus": {
           "type": "boolean",
           "default": false,
-          "description": "Keep focus on editor when opening browser"
+          "description": "Keep focus on editor when opening preview"
         }
       }
     }

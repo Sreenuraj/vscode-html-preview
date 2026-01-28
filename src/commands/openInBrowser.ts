@@ -41,7 +41,7 @@ async function openFileInBrowser(uri: vscode.Uri): Promise<void> {
     // Check if it's an HTML file
     if (!isHtmlFile(uri)) {
       vscode.window.showWarningMessage(
-        'Simple Browser Caller: This file is not an HTML file'
+        'HTML Preview: This file is not an HTML file'
       );
       return;
     }
@@ -51,7 +51,7 @@ async function openFileInBrowser(uri: vscode.Uri): Promise<void> {
       await vscode.workspace.fs.stat(uri);
     } catch {
       vscode.window.showErrorMessage(
-        `Simple Browser Caller: File does not exist: ${uri.fsPath}`
+        `HTML Preview: File does not exist: ${uri.fsPath}`
       );
       return;
     }
@@ -69,7 +69,7 @@ async function openFileInBrowser(uri: vscode.Uri): Promise<void> {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     vscode.window.showErrorMessage(
-      `Simple Browser Caller: Failed to open file - ${errorMessage}`
+      `HTML Preview: Failed to open file - ${errorMessage}`
     );
   }
 }
