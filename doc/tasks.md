@@ -65,10 +65,10 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 ### Phase 7: Documentation & Packaging
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
-| 7.1 | Write README.md with installation instructions | ⬜ | User documentation |
+| 7.1 | Write README.md with installation instructions | ✅ | User documentation |
 | 7.2 | Create CHANGELOG.md | ⬜ | Version history |
 | 7.3 | Add extension icon and branding | ⬜ | 128x128px icon |
-| 7.4 | Create LICENSE file | ⬜ | MIT or preferred license |
+| 7.4 | Create LICENSE file | ✅ | MIT License |
 | 7.5 | Package extension (.vsix) | ⬜ | vsce package command |
 | 7.6 | Publish to VSCode Marketplace (optional) | ⬜ | vsce publish |
 
