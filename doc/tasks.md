@@ -22,9 +22,10 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 | 2.1 | Create main extension entry point (extension.ts) | ✅ | Activate/deactivate handlers implemented |
 | 2.2 | Implement HTML file detection logic | ✅ | FR-001: Case-insensitive .html/.htm detection |
 | 2.3 | Register `simpleBrowserCaller.open` command | ✅ | TR-002: Command registration with context |
-| 2.4 | Implement Simple Browser invocation | ✅ | FR-002: Uses `simpleBrowser.show` API |
-| 2.5 | Handle file URI conversion (file:// scheme) | ✅ | TR-003: URI conversion for local/remote |
-| 2.6 | Add error handling for non-existent files | ✅ | Edge Case 1: Error notifications implemented |
+| 2.4 | Implement Webview panel invocation | ⬜ | FR-002: Uses Webview API (changed from Simple Browser) |
+| 2.5 | Handle file content reading and rendering | ⬜ | Read HTML and display in Webview |
+| 2.6 | Handle resource loading (CSS, JS, images) | ⬜ | Use webview.asWebviewUri() |
+| 2.7 | Add error handling for non-existent files | ✅ | Edge Case 1: Error notifications implemented |
 
 ### Phase 3: Context Menu Integration
 | ID | Task | Status | Notes |
@@ -46,9 +47,9 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
 | 5.1 | Handle non-existent file errors | ✅ | Error notification implemented |
-| 5.2 | Handle binary files with .html extension | ✅ | Let Simple Browser handle it |
-| 5.3 | Support remote workspaces (SSH, Containers, WSL) | ✅ | URI handling supports remote |
-| 5.4 | Implement fallback for Simple Browser failures | ✅ | try-catch with error notification |
+| 5.2 | Handle binary files with .html extension | ⬜ | Show error in webview |
+| 5.3 | Support remote workspaces (SSH, Containers, WSL) | ✅ | Webview handles remote files |
+| 5.4 | Implement fallback for Webview failures | ✅ | try-catch with error notification |
 | 5.5 | Handle case-insensitive extensions | ✅ | FR-003: .HTML, .htm, etc. supported |
 
 ### Phase 6: Testing & Quality Assurance
@@ -87,7 +88,9 @@ ext-simple-browser-caller/
 ├── src/
 │   ├── extension.ts         # Main entry point
 │   ├── commands/
-│   │   └── openInBrowser.ts # Open in Simple Browser command
+│   │   └── openInBrowser.ts # Open in Webview command
+│   ├── webview/
+│   │   └── htmlPreview.ts   # Webview panel management
 │   ├── utils/
 │   │   ├── fileUtils.ts     # File path/URI utilities
 │   │   └── config.ts        # Configuration handling
@@ -96,7 +99,6 @@ ext-simple-browser-caller/
 ├── .vscodeignore            # Packaging exclusions
 ├── package.json             # Extension manifest
 ├── tsconfig.json            # TypeScript config
-├── webpack.config.js        # Bundler config
 └── README.md                # Documentation
 ```
 
@@ -109,7 +111,7 @@ ext-simple-browser-caller/
 - `@types/node` - Node.js type definitions
 - `@types/vscode` - VSCode API types
 - `esbuild` or `webpack` - Module bundler
-- `vsce` - VSCode extension CLI tool
+- `@vscode/vsce` - VSCode extension CLI tool
 - `eslint` - Linting (optional)
 
 ### Runtime Dependencies
@@ -119,7 +121,7 @@ ext-simple-browser-caller/
 
 ## Success Criteria Checklist
 
-- [ ] HTML files open in Simple Browser by default
+- [ ] HTML files open in Webview by default
 - [ ] Context menu option visible for HTML files
 - [ ] Extension activates only when needed (lazy loading)
 - [ ] No external browser window opens for HTML files
@@ -148,6 +150,7 @@ ext-simple-browser-caller/
 
 ## Notes
 
+- **Architecture Change**: Switched from Simple Browser to Webview API for better file:// URL support
 - Priority order: Core functionality > Context menu > Configuration > Edge cases
 - Consider using esbuild for faster builds vs webpack
 - Test on actual VSCode Insiders for latest API compatibility
@@ -157,4 +160,4 @@ ext-simple-browser-caller/
 ---
 
 **Last Updated**: 2026-01-28
-**Next Review**: At Phase 6 completion (Testing)
+**Next Review**: At Phase 2 completion (Webview Implementation)

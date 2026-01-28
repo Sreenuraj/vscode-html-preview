@@ -1,7 +1,7 @@
 # VSCode Extension: Simple Browser Caller
 
 ## Overview
-A VSCode extension that intercepts HTML file open operations and displays them in VSCode's built-in **Simple Browser** instead of opening in an external system browser.
+A VSCode extension that intercepts HTML file open operations and displays them in VSCode's **Webview Panel** instead of opening in an external system browser.
 
 ---
 
@@ -15,12 +15,13 @@ A VSCode extension that intercepts HTML file open operations and displays them i
   - Keyboard shortcut (Enter/Return) on selected HTML file
   - Command palette "Open With" action
 
-### FR-002: Simple Browser Invocation
-- **Description**: Open HTML files in VSCode's Simple Browser panel
+### FR-002: Webview Panel Invocation
+- **Description**: Open HTML files in VSCode's Webview Panel
 - **Behavior**:
-  - Use VSCode's built-in `simpleBrowser.show` command
-  - Pass the file path as a URI parameter
-  - Display in a new Simple Browser tab
+  - Use VSCode's built-in Webview API
+  - Render HTML content directly in a sandboxed environment
+  - Display in a new Webview tab
+  - Support for CSS and JavaScript execution within the webview
 
 ### FR-003: File Type Support
 - **Supported Extensions**: `.html`, `.htm`
@@ -37,15 +38,15 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 
 ### NFR-001: Performance
 - **Startup Time**: Extension activation < 100ms
-- **Open Latency**: HTML file to Simple Browser < 500ms
+- **Open Latency**: HTML file to Webview < 500ms
 
 ### NFR-002: Compatibility
-- **VSCode Version**: ^1.74.0 (when Simple Browser was stabilized)
+- **VSCode Version**: ^1.74.0
 - **Platforms**: Windows, macOS, Linux
 
 ### NFR-003: User Experience
 - **No Disruption**: Seamless integration with existing workflows
-- **Fallback**: If Simple Browser fails, show error notification
+- **Fallback**: If Webview fails, show error notification
 
 ---
 
@@ -75,9 +76,10 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 - Register command: `simpleBrowserCaller.open`
 - Register context menu item for HTML files
 
-### TR-003: File URI Handling
-- Convert file path to `file://` URI scheme
-- Handle relative and absolute paths
+### TR-003: Webview Implementation
+- Use `vscode.WebviewPanel` API
+- Read file content and render in webview
+- Handle resource loading (CSS, JS, images) via webview.asWebviewUri()
 - Support workspace-relative paths
 
 ---
@@ -94,15 +96,15 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 ## Edge Cases
 
 1. **Non-existent files**: Show error message if file doesn't exist
-2. **Binary files with .html extension**: Let Simple Browser handle the error
+2. **Binary files with .html extension**: Show error in webview
 3. **Remote workspaces**: Support VSCode Remote (SSH, Containers, WSL)
-4. **Multiple files selected**: Open each in separate Simple Browser tabs
+4. **Multiple files selected**: Open each in separate Webview tabs
 
 ---
 
 ## Success Criteria
 
-- [ ] HTML files open in Simple Browser by default
+- [ ] HTML files open in Webview by default
 - [ ] Context menu option visible for HTML files
 - [ ] Extension activates only when needed (lazy loading)
 - [ ] No external browser window opens for HTML files
@@ -112,7 +114,7 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 
 ## Future Enhancements (Optional)
 
-1. **Live Reload**: Auto-refresh Simple Browser on file save
+1. **Live Reload**: Auto-refresh Webview on file save
 2. **Custom Port**: Option to serve files on specific port
 3. **URL Mapping**: Map local files to custom URLs
 4. **Keyboard Shortcut**: Configurable keybinding for quick open
@@ -121,5 +123,5 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 
 ## References
 
-- [VSCode Simple Browser API](https://code.visualstudio.com/api/extension-guides/webview#simple-browser)
+- [VSCode Webview API](https://code.visualstudio.com/api/extension-guides/webview)
 - [VSCode Extension API](https://code.visualstudio.com/api)
