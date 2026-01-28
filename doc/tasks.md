@@ -19,37 +19,37 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 ### Phase 2: Core Extension Implementation
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
-| 2.1 | Create main extension entry point (extension.ts) | ⬜ | Activate/deactivate handlers |
-| 2.2 | Implement HTML file detection logic | ⬜ | FR-001: Detect .html/.htm files |
-| 2.3 | Register `simpleBrowserCaller.open` command | ⬜ | TR-002: Command registration |
-| 2.4 | Implement Simple Browser invocation | ⬜ | FR-002: Use `simpleBrowser.show` |
-| 2.5 | Handle file URI conversion (file:// scheme) | ⬜ | TR-003: Path to URI conversion |
-| 2.6 | Add error handling for non-existent files | ⬜ | Edge Case 1 |
+| 2.1 | Create main extension entry point (extension.ts) | ✅ | Activate/deactivate handlers implemented |
+| 2.2 | Implement HTML file detection logic | ✅ | FR-001: Case-insensitive .html/.htm detection |
+| 2.3 | Register `simpleBrowserCaller.open` command | ✅ | TR-002: Command registration with context |
+| 2.4 | Implement Simple Browser invocation | ✅ | FR-002: Uses `simpleBrowser.show` API |
+| 2.5 | Handle file URI conversion (file:// scheme) | ✅ | TR-003: URI conversion for local/remote |
+| 2.6 | Add error handling for non-existent files | ✅ | Edge Case 1: Error notifications implemented |
 
 ### Phase 3: Context Menu Integration
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
-| 3.1 | Add "Open in Simple Browser" context menu item | ⬜ | FR-004: Explorer right-click |
-| 3.2 | Configure menu visibility (HTML files only) | ⬜ | when clause for .html/.htm |
-| 3.3 | Add browser icon to context menu item | ⬜ | FR-004: VSCode icon library |
-| 3.4 | Handle multiple file selection | ⬜ | Edge Case 4: Open each in separate tab |
+| 3.1 | Add "Open in Simple Browser" context menu item | ✅ | FR-004: Already configured in package.json |
+| 3.2 | Configure menu visibility (HTML files only) | ✅ | when clause for .html/.htm in package.json |
+| 3.3 | Add browser icon to context menu item | ✅ | FR-004: Using $(globe) icon from VSCode |
+| 3.4 | Handle multiple file selection | ✅ | Implemented in openInBrowser.ts |
 
 ### Phase 4: Configuration & Settings
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
-| 4.1 | Define `simpleBrowserCaller.enabled` setting | ⬜ | Default: true |
-| 4.2 | Define `simpleBrowserCaller.preserveFocus` setting | ⬜ | Default: false |
-| 4.3 | Implement configuration change listeners | ⬜ | Handle runtime toggles |
-| 4.4 | Add configuration schema to package.json | ⬜ | Contributes.configuration |
+| 4.1 | Define `simpleBrowserCaller.enabled` setting | ✅ | Default: true in package.json |
+| 4.2 | Define `simpleBrowserCaller.preserveFocus` setting | ✅ | Default: false in package.json |
+| 4.3 | Implement configuration change listeners | ✅ | onConfigurationChange in config.ts |
+| 4.4 | Add configuration schema to package.json | ✅ | Contributes.configuration complete |
 
 ### Phase 5: Edge Cases & Error Handling
 | ID | Task | Status | Notes |
 |----|------|--------|-------|
-| 5.1 | Handle non-existent file errors | ⬜ | Show error notification |
-| 5.2 | Handle binary files with .html extension | ⬜ | Let Simple Browser handle |
-| 5.3 | Support remote workspaces (SSH, Containers, WSL) | ⬜ | Edge Case 3 |
-| 5.4 | Implement fallback for Simple Browser failures | ⬜ | NFR-003: Error notification |
-| 5.5 | Handle case-insensitive extensions | ⬜ | FR-003: .HTML, .htm, etc. |
+| 5.1 | Handle non-existent file errors | ✅ | Error notification implemented |
+| 5.2 | Handle binary files with .html extension | ✅ | Let Simple Browser handle it |
+| 5.3 | Support remote workspaces (SSH, Containers, WSL) | ✅ | URI handling supports remote |
+| 5.4 | Implement fallback for Simple Browser failures | ✅ | try-catch with error notification |
+| 5.5 | Handle case-insensitive extensions | ✅ | FR-003: .HTML, .htm, etc. supported |
 
 ### Phase 6: Testing & Quality Assurance
 | ID | Task | Status | Notes |
@@ -157,4 +157,4 @@ ext-simple-browser-caller/
 ---
 
 **Last Updated**: 2026-01-28
-**Next Review**: At Phase 2 completion
+**Next Review**: At Phase 6 completion (Testing)

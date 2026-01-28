@@ -54,7 +54,7 @@
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src --ext ts",
     "test": "node ./out/test/runTest.js",
-    "package": "vsce package"
+    "package": "npx @vscode/vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.x",
@@ -62,9 +62,9 @@
     "@typescript-eslint/eslint-plugin": "^6.x",
     "@typescript-eslint/parser": "^6.x",
     "@vscode/test-electron": "^2.x",
+    "@vscode/vsce": "^3.x",
     "eslint": "^8.x",
-    "typescript": "^5.x",
-    "vsce": "^1.97.0"
+    "typescript": "^5.x"
   },
   "license": "MIT",
   "repository": {
