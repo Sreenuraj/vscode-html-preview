@@ -13,15 +13,20 @@ const activePanels = new Map<string, vscode.WebviewPanel>();
  * Create or show a webview panel for an HTML file
  */
 export function createHtmlPreview(uri: vscode.Uri): vscode.WebviewPanel {
+  console.log(`[HTML Preview] Creating preview for: ${uri.fsPath}`);
+  
   const fileName = path.basename(uri.fsPath);
   const panelId = uri.toString();
 
   // Check if panel already exists for this file
   const existingPanel = activePanels.get(panelId);
   if (existingPanel) {
+    console.log(`[HTML Preview] Reusing existing panel for: ${fileName}`);
     existingPanel.reveal();
     return existingPanel;
   }
+
+  console.log(`[HTML Preview] Creating new webview panel for: ${fileName}`);
 
   // Create new webview panel with permissive CSP settings
   const panel = vscode.window.createWebviewPanel(
@@ -49,6 +54,8 @@ export function createHtmlPreview(uri: vscode.Uri): vscode.WebviewPanel {
   // Add the file's directory (essential for files outside workspace)
   rootUris.add(fileDir.toString());
   
+  console.log(`[HTML Preview] Setting localResourceRoots:`, Array.from(rootUris));
+  
   panel.webview.options = {
     enableScripts: true,
     localResourceRoots: Array.from(rootUris).map(uriString => vscode.Uri.parse(uriString))
@@ -59,6 +66,7 @@ export function createHtmlPreview(uri: vscode.Uri): vscode.WebviewPanel {
 
   // Clean up when panel is closed
   panel.onDidDispose(() => {
+    console.log(`[HTML Preview] Panel disposed for: ${fileName}`);
     activePanels.delete(panelId);
   });
 
@@ -72,26 +80,41 @@ export async function loadHtmlContent(
   panel: vscode.WebviewPanel,
   uri: vscode.Uri
 ): Promise<void> {
+  console.log(`[HTML Preview] Loading content from: ${uri.fsPath}`);
+  
   try {
     // Read file content
+    console.log(`[HTML Preview] Reading file content...`);
     const content = await readFileContent(uri);
+    console.log(`[HTML Preview] File content loaded, length: ${content.length} bytes`);
 
     // Check if content appears to be valid HTML
+    console.log(`[HTML Preview] Validating HTML content...`);
     if (!isValidHtmlContent(content)) {
+      console.error(`[HTML Preview] Invalid HTML content detected`);
       panel.webview.html = getErrorHtml(
         'The file does not appear to be a valid HTML file. It may be a binary file or corrupted.'
       );
       return;
     }
+    console.log(`[HTML Preview] HTML content is valid`);
 
     // Process HTML content to handle local resources
+    console.log(`[HTML Preview] Processing HTML content for local resources...`);
     const processedHtml = processHtmlContent(content, panel.webview, uri);
+    console.log(`[HTML Preview] HTML processing complete, new length: ${processedHtml.length} bytes`);
 
     // Set webview HTML content with a permissive CSP
     // This allows inline scripts which are common in test reports and SPA apps
-    panel.webview.html = wrapWithCsp(processedHtml);
+    console.log(`[HTML Preview] Wrapping with CSP...`);
+    const finalHtml = wrapWithCsp(processedHtml);
+    console.log(`[HTML Preview] Setting webview HTML content...`);
+    
+    panel.webview.html = finalHtml;
+    console.log(`[HTML Preview] Webview HTML content set successfully`);
 
   } catch (error) {
+    console.error(`[HTML Preview] Error loading content:`, error);
     const errorMessage = error instanceof Error ? error.message : String(error);
     panel.webview.html = getErrorHtml(errorMessage);
   }
@@ -102,21 +125,32 @@ export async function loadHtmlContent(
  * Basic check for binary files or non-HTML content
  */
 function isValidHtmlContent(content: string): boolean {
+  console.log(`[HTML Preview] Checking HTML validity...`);
+  
   // Check for null bytes (indicates binary file)
   if (content.includes('\u0000')) {
+    console.log(`[HTML Preview] Invalid: contains null bytes`);
     return false;
   }
 
   // Check for HTML-like content (should contain <html, <!DOCTYPE, or <body)
   const htmlPattern = /<(!DOCTYPE|html|body|head|div|span|p|a|img|script|style)/i;
-  return htmlPattern.test(content);
+  const isValid = htmlPattern.test(content);
+  console.log(`[HTML Preview] HTML validity check: ${isValid}`);
+  
+  // Log first 200 chars for debugging
+  console.log(`[HTML Preview] Content preview: ${content.substring(0, 200)}...`);
+  
+  return isValid;
 }
 
 /**
  * Read file content as string
  */
 async function readFileContent(uri: vscode.Uri): Promise<string> {
+  console.log(`[HTML Preview] Reading file: ${uri.fsPath}`);
   const bytes = await vscode.workspace.fs.readFile(uri);
+  console.log(`[HTML Preview] Read ${bytes.length} bytes`);
   return Buffer.from(bytes).toString('utf-8');
 }
 
@@ -128,14 +162,16 @@ function processHtmlContent(
   webview: vscode.Webview,
   baseUri: vscode.Uri
 ): string {
+  console.log(`[HTML Preview] Processing HTML content, base URI: ${baseUri.fsPath}`);
   const baseDir = path.dirname(baseUri.fsPath);
+  console.log(`[HTML Preview] Base directory: ${baseDir}`);
 
   // Replace relative paths with webview URIs
   // Handle src and href attributes
   let processed = html;
+  let replacements = 0;
 
   // Replace href="..." and src="..." attributes
-  // Use a more precise regex that handles data URIs properly
   processed = processed.replace(
     /\s(href|src)=["']([^"']+)["']/gi,
     (match, attr, url) => {
@@ -161,15 +197,18 @@ function processHtmlContent(
 
         // Convert to webview URI
         const webviewUri = webview.asWebviewUri(fileUri);
+        replacements++;
         return ` ${attr}="${webviewUri}"`;
       } catch (error) {
-        // If conversion fails, return original
+        console.warn(`[HTML Preview] Failed to convert URL: ${url}`, error);
         return match;
       }
     }
   );
 
-  // Replace url(...) in CSS - be careful not to match data URIs
+  console.log(`[HTML Preview] Made ${replacements} href/src replacements`);
+
+  // Replace url(...) in CSS
   processed = processed.replace(
     /url\(\s*['"]?([^'")\s]+)['"]?\s*\)/gi,
     (match, url) => {
@@ -193,13 +232,16 @@ function processHtmlContent(
 
         // Convert to webview URI
         const webviewUri = webview.asWebviewUri(fileUri);
+        replacements++;
         return `url(${webviewUri})`;
       } catch (error) {
-        // If conversion fails, return original
+        console.warn(`[HTML Preview] Failed to convert URL in CSS: ${url}`, error);
         return match;
       }
     }
   );
+
+  console.log(`[HTML Preview] Total replacements made: ${replacements}`);
 
   return processed;
 }
@@ -209,22 +251,46 @@ function processHtmlContent(
  * This is necessary for HTML files with embedded JavaScript like test reports
  */
 function wrapWithCsp(html: string): string {
+  console.log(`[HTML Preview] Wrapping HTML with CSP...`);
+  
   // Check if HTML already has proper structure
-  if (html.trim().toLowerCase().startsWith('<!doctype') || html.trim().toLowerCase().startsWith('<html')) {
+  const trimmedHtml = html.trim().toLowerCase();
+  const hasDoctype = trimmedHtml.startsWith('<!doctype');
+  const hasHtml = trimmedHtml.startsWith('<html');
+  
+  console.log(`[HTML Preview] Has DOCTYPE: ${hasDoctype}, Has HTML tag: ${hasHtml}`);
+
+  if (hasDoctype || hasHtml) {
     // Add CSP meta tag if not present
     if (!html.includes('Content-Security-Policy')) {
+      console.log(`[HTML Preview] Adding CSP meta tag to existing HTML...`);
       // Find the <head> tag and insert CSP
       const headMatch = html.match(/<head[^>]*>/i);
       if (headMatch) {
         const cspTag = `<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">`;
         const insertIndex = headMatch.index! + headMatch[0].length;
         return html.slice(0, insertIndex) + cspTag + html.slice(insertIndex);
+      } else {
+        console.log(`[HTML Preview] No <head> tag found, prepending CSP meta to HTML`);
+        // If no head tag, add CSP at the beginning
+        return `<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">
+</head>
+<body>
+  ${html}
+</body>
+</html>`;
       }
+    } else {
+      console.log(`[HTML Preview] CSP already present, using HTML as-is`);
     }
     return html;
   }
 
   // Wrap bare content in a full HTML document with CSP
+  console.log(`[HTML Preview] Wrapping bare content in full HTML document`);
   return `<!DOCTYPE html>
 <html>
 <head>
