@@ -22,9 +22,9 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 | 2.1 | Create main extension entry point (extension.ts) | ✅ | Activate/deactivate handlers implemented |
 | 2.2 | Implement HTML file detection logic | ✅ | FR-001: Case-insensitive .html/.htm detection |
 | 2.3 | Register `simpleBrowserCaller.open` command | ✅ | TR-002: Command registration with context |
-| 2.4 | Implement Webview panel invocation | ⬜ | FR-002: Uses Webview API (changed from Simple Browser) |
-| 2.5 | Handle file content reading and rendering | ⬜ | Read HTML and display in Webview |
-| 2.6 | Handle resource loading (CSS, JS, images) | ⬜ | Use webview.asWebviewUri() |
+| 2.4 | Implement Webview panel invocation | ✅ | FR-002: Uses Webview API (changed from Simple Browser) |
+| 2.5 | Handle file content reading and rendering | ✅ | Read HTML and display in Webview |
+| 2.6 | Handle resource loading (CSS, JS, images) | ✅ | Use webview.asWebviewUri() |
 | 2.7 | Add error handling for non-existent files | ✅ | Edge Case 1: Error notifications implemented |
 
 ### Phase 3: Context Menu Integration
