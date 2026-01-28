@@ -82,6 +82,11 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 - Handle resource loading (CSS, JS, images) via webview.asWebviewUri()
 - Support workspace-relative paths
 
+### TR-004: Extension Icon (Optional)
+- Create a 128x128px PNG icon named `icon.png` in the root directory
+- Icon should represent HTML/preview functionality visually
+- Will be displayed in VSCode marketplace and extension list
+
 ---
 
 ## Configuration Options
