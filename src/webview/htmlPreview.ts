@@ -23,14 +23,15 @@ export function createHtmlPreview(uri: vscode.Uri): vscode.WebviewPanel {
     return existingPanel;
   }
 
-  // Create new webview panel
+  // Create new webview panel with permissive CSP settings
   const panel = vscode.window.createWebviewPanel(
     'htmlPreview',
     `Preview: ${fileName}`,
     vscode.ViewColumn.One,
     {
       enableScripts: true,
-      retainContextWhenHidden: true
+      retainContextWhenHidden: true,
+      enableFindWidget: true
     }
   );
 
@@ -86,8 +87,9 @@ export async function loadHtmlContent(
     // Process HTML content to handle local resources
     const processedHtml = processHtmlContent(content, panel.webview, uri);
 
-    // Set webview HTML content
-    panel.webview.html = processedHtml;
+    // Set webview HTML content with a permissive CSP
+    // This allows inline scripts which are common in test reports and SPA apps
+    panel.webview.html = wrapWithCsp(processedHtml);
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -200,6 +202,42 @@ function processHtmlContent(
   );
 
   return processed;
+}
+
+/**
+ * Wrap HTML content with a permissive CSP to allow inline scripts
+ * This is necessary for HTML files with embedded JavaScript like test reports
+ */
+function wrapWithCsp(html: string): string {
+  // Check if HTML already has proper structure
+  if (html.trim().toLowerCase().startsWith('<!doctype') || html.trim().toLowerCase().startsWith('<html')) {
+    // Add CSP meta tag if not present
+    if (!html.includes('Content-Security-Policy')) {
+      // Find the <head> tag and insert CSP
+      const headMatch = html.match(/<head[^>]*>/i);
+      if (headMatch) {
+        const cspTag = `<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">`;
+        const insertIndex = headMatch.index! + headMatch[0].length;
+        return html.slice(0, insertIndex) + cspTag + html.slice(insertIndex);
+      }
+    }
+    return html;
+  }
+
+  // Wrap bare content in a full HTML document with CSP
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline' data:; img-src * data: blob:; connect-src *; font-src * data:;">
+  <style>
+    body { margin: 0; padding: 0; }
+  </style>
+</head>
+<body>
+  ${html}
+</body>
+</html>`;
 }
 
 /**
