@@ -1,0 +1,160 @@
+# Simple Browser Caller - Implementation Tasks
+
+## Overview
+This document tracks the implementation of the VSCode Extension: Simple Browser Caller as defined in [requirements.md](./requirements.md).
+
+---
+
+## Task Progress Tracker
+
+### Phase 1: Project Setup & Configuration
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 1.1 | Initialize VSCode extension project structure | ✅ | package.json, tsconfig.json created |
+| 1.2 | Configure TypeScript compiler options | ✅ | Strict mode, output directory configured |
+| 1.3 | Set up VSCode extension manifest (package.json) | ✅ | Matches TR-001 requirements |
+| 1.4 | Configure build scripts (webpack/esbuild) | ✅ | Using tsc compiler with watch tasks |
+| 1.5 | Create .vscodeignore for clean packaging | ✅ | Excludes dev files from extension |
+
+### Phase 2: Core Extension Implementation
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 2.1 | Create main extension entry point (extension.ts) | ⬜ | Activate/deactivate handlers |
+| 2.2 | Implement HTML file detection logic | ⬜ | FR-001: Detect .html/.htm files |
+| 2.3 | Register `simpleBrowserCaller.open` command | ⬜ | TR-002: Command registration |
+| 2.4 | Implement Simple Browser invocation | ⬜ | FR-002: Use `simpleBrowser.show` |
+| 2.5 | Handle file URI conversion (file:// scheme) | ⬜ | TR-003: Path to URI conversion |
+| 2.6 | Add error handling for non-existent files | ⬜ | Edge Case 1 |
+
+### Phase 3: Context Menu Integration
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 3.1 | Add "Open in Simple Browser" context menu item | ⬜ | FR-004: Explorer right-click |
+| 3.2 | Configure menu visibility (HTML files only) | ⬜ | when clause for .html/.htm |
+| 3.3 | Add browser icon to context menu item | ⬜ | FR-004: VSCode icon library |
+| 3.4 | Handle multiple file selection | ⬜ | Edge Case 4: Open each in separate tab |
+
+### Phase 4: Configuration & Settings
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 4.1 | Define `simpleBrowserCaller.enabled` setting | ⬜ | Default: true |
+| 4.2 | Define `simpleBrowserCaller.preserveFocus` setting | ⬜ | Default: false |
+| 4.3 | Implement configuration change listeners | ⬜ | Handle runtime toggles |
+| 4.4 | Add configuration schema to package.json | ⬜ | Contributes.configuration |
+
+### Phase 5: Edge Cases & Error Handling
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 5.1 | Handle non-existent file errors | ⬜ | Show error notification |
+| 5.2 | Handle binary files with .html extension | ⬜ | Let Simple Browser handle |
+| 5.3 | Support remote workspaces (SSH, Containers, WSL) | ⬜ | Edge Case 3 |
+| 5.4 | Implement fallback for Simple Browser failures | ⬜ | NFR-003: Error notification |
+| 5.5 | Handle case-insensitive extensions | ⬜ | FR-003: .HTML, .htm, etc. |
+
+### Phase 6: Testing & Quality Assurance
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 6.1 | Write unit tests for command handlers | ⬜ | Jest/Vitest setup |
+| 6.2 | Write integration tests for file opening | ⬜ | VSCode Test Framework |
+| 6.3 | Test on local HTML files | ⬜ | Manual testing |
+| 6.4 | Test context menu functionality | ⬜ | Explorer right-click |
+| 6.5 | Test configuration toggles | ⬜ | Enable/disable settings |
+| 6.6 | Test error scenarios | ⬜ | Non-existent files, etc. |
+
+### Phase 7: Documentation & Packaging
+| ID | Task | Status | Notes |
+|----|------|--------|-------|
+| 7.1 | Write README.md with installation instructions | ⬜ | User documentation |
+| 7.2 | Create CHANGELOG.md | ⬜ | Version history |
+| 7.3 | Add extension icon and branding | ⬜ | 128x128px icon |
+| 7.4 | Create LICENSE file | ⬜ | MIT or preferred license |
+| 7.5 | Package extension (.vsix) | ⬜ | vsce package command |
+| 7.6 | Publish to VSCode Marketplace (optional) | ⬜ | vsce publish |
+
+---
+
+## File Structure
+
+```
+ext-simple-browser-caller/
+├── .vscode/
+│   ├── launch.json          # Debug configuration
+│   └── tasks.json           # Build tasks
+├── doc/
+│   ├── requirements.md      # Requirements specification
+│   └── tasks.md             # This file - Task tracker
+├── out/                     # Compiled output
+├── src/
+│   ├── extension.ts         # Main entry point
+│   ├── commands/
+│   │   └── openInBrowser.ts # Open in Simple Browser command
+│   ├── utils/
+│   │   ├── fileUtils.ts     # File path/URI utilities
+│   │   └── config.ts        # Configuration handling
+│   └── test/
+│       └── extension.test.ts # Test suite
+├── .vscodeignore            # Packaging exclusions
+├── package.json             # Extension manifest
+├── tsconfig.json            # TypeScript config
+├── webpack.config.js        # Bundler config
+└── README.md                # Documentation
+```
+
+---
+
+## Dependencies to Install
+
+### Development Dependencies
+- `typescript` - TypeScript compiler
+- `@types/node` - Node.js type definitions
+- `@types/vscode` - VSCode API types
+- `esbuild` or `webpack` - Module bundler
+- `vsce` - VSCode extension CLI tool
+- `eslint` - Linting (optional)
+
+### Runtime Dependencies
+- None (uses only VSCode built-in APIs)
+
+---
+
+## Success Criteria Checklist
+
+- [ ] HTML files open in Simple Browser by default
+- [ ] Context menu option visible for HTML files
+- [ ] Extension activates only when needed (lazy loading)
+- [ ] No external browser window opens for HTML files
+- [ ] Works across all supported platforms (Windows, macOS, Linux)
+- [ ] Startup time < 100ms (NFR-001)
+- [ ] Open latency < 500ms (NFR-001)
+- [ ] Configuration options work correctly
+- [ ] Error handling is graceful
+
+---
+
+## Timeline Estimate
+
+| Phase | Estimated Hours | Priority |
+|-------|-----------------|----------|
+| Phase 1: Project Setup | 2 | High |
+| Phase 2: Core Implementation | 4 | High |
+| Phase 3: Context Menu | 2 | High |
+| Phase 4: Configuration | 2 | Medium |
+| Phase 5: Edge Cases | 3 | High |
+| Phase 6: Testing | 3 | High |
+| Phase 7: Documentation | 2 | Medium |
+| **Total** | **~18 hours** | |
+
+---
+
+## Notes
+
+- Priority order: Core functionality > Context menu > Configuration > Edge cases
+- Consider using esbuild for faster builds vs webpack
+- Test on actual VSCode Insiders for latest API compatibility
+- Keep extension lightweight - minimal dependencies
+- Follow VSCode extension best practices guide
+
+---
+
+**Last Updated**: 2026-01-28
+**Next Review**: At Phase 2 completion

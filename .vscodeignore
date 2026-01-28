@@ -1,0 +1,33 @@
+# Development files
+.vscode/**
+.vscode-test/**
+src/**
+.gitignore
+.yarnrc
+vsc-extension-quickstart.md
+**/tsconfig.json
+**/.eslintrc.json
+**/*.map
+**/*.ts
+
+# Build tools
+node_modules/**
+!node_modules/.bin
+webpack.config.js
+
+# Documentation
+doc/**
+*.md
+!README.md
+
+# Version control
+.git/**
+.github/**
+
+# Testing
+out/test/**
+test/**
+
+# Misc
+.DS_Store
+*.vsix
