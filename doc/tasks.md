@@ -51,6 +51,8 @@ This document tracks the implementation of the VSCode Extension: Simple Browser 
 | 5.3 | Support remote workspaces (SSH, Containers, WSL) | ✅ | Webview handles remote files |
 | 5.4 | Implement fallback for Webview failures | ✅ | try-catch with error notification |
 | 5.5 | Handle case-insensitive extensions | ✅ | FR-003: .HTML, .htm, etc. supported |
+| 5.6 | Support complex reports (Playwright/Jest) | ✅ | Implemented Direct Rendering + Base URI |
+| 5.7 | Fix Storage Access Crashes (Webview Context) | ✅ | Added localStorage/sessionStorage polyfills |
 
 ### Phase 6: Testing & Quality Assurance
 | ID | Task | Status | Notes |

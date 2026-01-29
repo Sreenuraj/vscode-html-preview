@@ -5,15 +5,16 @@ A VSCode extension that lets you preview HTML files directly in VSCode using the
 ## Features
 
 - 🚀 **Instant Preview** - Open HTML files directly in VSCode
-- 🎨 **CSS & JS Support** - Styles and scripts work correctly
+- 🧪 **Report Support** - Works perfectly with **Playwright**, **Jest**, and **Cypress** HTML reports
+- 🎨 **CSS & JS Support** - Styles and scripts (including React/Vue apps) work correctly
 - 🖼️ **Image Support** - Local images load properly
 - 📁 **Multiple Files** - Open multiple HTML files in separate tabs
 - ⚡ **Fast & Lightweight** - No external dependencies
-- 🔒 **Secure** - Sandboxed Webview environment
+- 🔒 **Secure** - Sandboxed Webview environment with polyfills for storage
 
 ## Installation
 
-### From VSCode Marketplace (Coming Soon)
+### From VSCode Marketplace
 1. Open VSCode
 2. Go to Extensions (`Cmd+Shift+X` / `Ctrl+Shift+X`)
 3. Search for "HTML Preview"
@@ -28,7 +29,7 @@ A VSCode extension that lets you preview HTML files directly in VSCode using the
 ## Usage
 
 ### Right-Click Menu
-1. Right-click on any `.html` or `.htm` file in the Explorer
+1. Right-click on any `.html` or `.htm` file in the Explorer (including complex reports like `index.html` from Playwright)
 2. Select **"Preview HTML"**
 3. The HTML renders in a new Webview tab
 
@@ -63,8 +64,9 @@ A VSCode extension that lets you preview HTML files directly in VSCode using the
 
 ### 1.0.0
 - Initial release
-- Webview-based HTML preview
-- Support for CSS, JavaScript, and images
+- **Robust Rendering Engine:** Direct rendering with base URI injection supports complex Single Page Apps (SPAs)
+- **Polyfills Included:** Built-in mocks for `localStorage` and `sessionStorage` prevent crashes in complex reports (Playwright, etc.)
+- Webview-based HTML preview with full JS/CSS support
 - Context menu integration
 
 ## License

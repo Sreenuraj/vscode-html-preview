@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { isHtmlFile } from '../utils/fileUtils';
 import { isExtensionEnabled, getPreserveFocus } from '../utils/config';
-import { createHtmlPreview, loadHtmlContent } from '../webview/htmlPreview';
+import { createHtmlPreview } from '../webview/htmlPreview';
 
 /**
  * Register the open in browser command
@@ -57,8 +57,7 @@ async function openFileInBrowser(uri: vscode.Uri): Promise<void> {
     }
 
     // Create webview panel and load content
-    const panel = createHtmlPreview(uri);
-    await loadHtmlContent(panel, uri);
+    const panel = await createHtmlPreview(uri);
 
     // Handle preserve focus setting
     const preserveFocus = getPreserveFocus();

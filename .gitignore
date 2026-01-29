@@ -35,4 +35,4 @@ coverage/
 *.tsbuildinfo
 
 # Test folder
-testing/
+#testing/

@@ -78,9 +78,15 @@ A VSCode extension that intercepts HTML file open operations and displays them i
 
 ### TR-003: Webview Implementation
 - Use `vscode.WebviewPanel` API
-- Read file content and render in webview
-- Handle resource loading (CSS, JS, images) via webview.asWebviewUri()
-- Support workspace-relative paths
+- **Rendering Strategy**: Direct HTML injection with correct `<base>` tag
+- **Resource Loading**:
+  - Injects a `<base href="...">` tag using `webview.asWebviewUri` to resolve relative paths (CSS, JS, Images) correctly
+  - Does NOT use iframes to ensure correct execution context
+- **Polyfills**:
+  - Injects in-memory polyfills for `localStorage` and `sessionStorage` in the webview
+  - Prevents crashes for apps (like Playwright reports) that access storage APIs in the restricted environment
+- **Error Handling**:
+  - Bridges `console.error` and `window.onerror` from the webview to the VS Code host for debugging
 
 ### TR-004: Extension Icon (Optional)
 - Create a 128x128px PNG icon named `icon.png` in the root directory
