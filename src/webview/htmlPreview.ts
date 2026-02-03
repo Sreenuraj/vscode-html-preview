@@ -115,6 +115,25 @@ function prepareHtmlForWebview(html: string, baseUri: string): string {
             vscode.postMessage({ type: 'error', text: event.message });
         });
 
+        // Event Polyfill for stopImmediatePropagation
+        // VS Code webviews may not fully support all Event methods
+        if (typeof Event !== 'undefined' && Event.prototype) {
+            if (!Event.prototype.stopImmediatePropagation) {
+                Event.prototype.stopImmediatePropagation = function() {
+                    this.stopPropagation();
+                    if (this.cancelBubble !== undefined) {
+                        this.cancelBubble = true;
+                    }
+                    // Mark this event as immediately stopped
+                    Object.defineProperty(this, '_immediatePropagationStopped', {
+                        value: true,
+                        writable: false,
+                        configurable: true
+                    });
+                };
+            }
+        }
+
         // Storage Polyfill (In-Memory)
         // VS Code webviews can sometimes block storage access or throw
         function createStorage() {
