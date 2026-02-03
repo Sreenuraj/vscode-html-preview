@@ -134,6 +134,50 @@ function prepareHtmlForWebview(html: string, baseUri: string): string {
             }
         }
 
+        // Fallback Polyfill for React SyntheticEvents (or other wrappers) via Object.prototype
+        // React SyntheticEvents do not inherit from Event, so they might miss stopImmediatePropagation
+        // even if the native event has it. This ensures u.stopImmediatePropagation() doesn't crash.
+        if (!Object.prototype.stopImmediatePropagation) {
+            Object.defineProperty(Object.prototype, 'stopImmediatePropagation', {
+                value: function() {
+                    // Only act if it looks like an event object (has stopPropagation)
+                    if (typeof this.stopPropagation === 'function') {
+                        this.stopPropagation();
+                        // If it wraps a native event, try to call it there too
+                        if (this.nativeEvent && typeof this.nativeEvent.stopImmediatePropagation === 'function') {
+                            this.nativeEvent.stopImmediatePropagation();
+                        }
+                    }
+                },
+                writable: true,
+                configurable: true,
+                enumerable: false
+            });
+        }
+
+        // Force patch on event instances in capture phase to ensure React sees it
+        // This fixes issues where the event instance might not inherit correctly or React expects it on the instance
+        const fixEvent = (e) => {
+            if (e && typeof e.stopImmediatePropagation !== 'function') {
+                e.stopImmediatePropagation = function() {
+                    this.stopPropagation();
+                    if (this.cancelBubble !== undefined) {
+                        this.cancelBubble = true;
+                    }
+                    Object.defineProperty(this, '_immediatePropagationStopped', {
+                        value: true,
+                        writable: false,
+                        configurable: true
+                    });
+                };
+            }
+        };
+        
+        const eventTypes = ['click', 'mousedown', 'mouseup', 'keydown', 'keyup', 'change', 'input', 'pointerdown', 'pointerup'];
+        eventTypes.forEach(type => {
+            window.addEventListener(type, fixEvent, true);
+        });
+
         // Storage Polyfill (In-Memory)
         // VS Code webviews can sometimes block storage access or throw
         function createStorage() {
